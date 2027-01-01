@@ -31,6 +31,7 @@ function parseArgs(argv) {
     once: false,
     dryRun: false,
     force: false,
+    allowNight: false,
     renderIfMissing: false,
   };
   for (const arg of argv) {
@@ -50,6 +51,8 @@ function parseArgs(argv) {
       options.dryRun = true;
     } else if (key === "--force") {
       options.force = true;
+    } else if (key === "--allow-night") {
+      options.allowNight = true;
     } else if (key === "--render-if-missing") {
       options.renderIfMissing = true;
     }
@@ -104,7 +107,7 @@ function snapToActiveWindow(ms) {
 function computeNextRun(fromMs = Date.now()) {
   const last = lastSentMs();
   const earliest = last ? Math.max(last + intervalMs, fromMs) : fromMs;
-  return snapToActiveWindow(earliest);
+  return options.allowNight ? earliest : snapToActiveWindow(earliest);
 }
 
 function pickNextItem() {
@@ -225,7 +228,9 @@ function acquireLock() {
 }
 
 async function main() {
-  const activeLabel = `${String(options.activeStart).padStart(2, "0")}:00-${String(options.activeEnd).padStart(2, "0")}:00`;
+  const activeLabel = options.allowNight
+    ? "24 jam"
+    : `${String(options.activeStart).padStart(2, "0")}:00-${String(options.activeEnd).padStart(2, "0")}:00`;
   log(`🚀 Autopilot Inbox TikTok | interval ${options.intervalHours} jam | jam aktif ${activeLabel}${options.dryRun ? " | DRY-RUN" : ""}`);
 
   if (!options.dryRun) acquireLock();
