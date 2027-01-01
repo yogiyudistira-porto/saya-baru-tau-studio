@@ -141,7 +141,7 @@ Cara kerja:
 
 ### Jalan otomatis di GitHub Actions (tanpa laptop menyala)
 
-Workflow [`.github/workflows/tiktok-inbox.yml`](.github/workflows/tiktok-inbox.yml) berjalan otomatis setiap 4 jam di jam aktif WIB (`07:00, 11:00, 15:00, 19:00, 23:00`), me-render 1 video berikutnya di server GitHub, mengirimnya sebagai draft ke Inbox TikTok, lalu meng-commit status terbaru ke repo.
+Workflow [`.github/workflows/tiktok-inbox.yml`](.github/workflows/tiktok-inbox.yml) berjalan otomatis setiap 4 jam di jam aktif WIB (`07:17, 11:17, 15:17, 19:17, 23:17`), me-render 1 video berikutnya di server GitHub, mengirimnya sebagai draft ke Inbox TikTok, lalu meng-commit status terbaru ke repo.
 
 **Setup sekali saja di GitHub (`Settings → Secrets and variables → Actions → New repository secret`):**
 

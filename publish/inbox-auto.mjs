@@ -90,10 +90,10 @@ function lastSentMs() {
   return times.length ? Math.max(...times) : null;
 }
 
-/** Geser waktu ke dalam jam aktif (mis. 07:00-23:00). */
+/** Geser waktu ke dalam jam aktif (mis. 07:00-23:59 untuk activeStart=7, activeEnd=23). */
 function snapToActiveWindow(ms) {
   const d = new Date(ms);
-  const hour = d.getHours() + d.getMinutes() / 60;
+  const hour = d.getHours();
   if (hour < options.activeStart) {
     d.setHours(options.activeStart, 0, 0, 0);
   } else if (hour > options.activeEnd) {
