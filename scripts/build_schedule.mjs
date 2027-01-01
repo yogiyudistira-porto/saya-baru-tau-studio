@@ -126,7 +126,8 @@ async function main() {
     throw new Error(`Format --start tidak valid: "${options.start}"`);
   }
 
-  let candidates = queue.filter((item) => item.status !== "published");
+  // Lewati item yang sudah diposting atau sudah dikirim ke Inbox TikTok oleh autopilot
+  let candidates = queue.filter((item) => !["published", "sent_to_inbox"].includes(item.status));
   if (options.maxItems) {
     candidates = candidates.slice(0, options.maxItems);
   }

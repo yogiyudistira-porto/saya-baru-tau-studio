@@ -6,7 +6,7 @@ Pipeline lokal untuk memproduksi konten video pendek vertikal (9:16, 1080x1920) 
 content_queue.json ──► caption (.txt) ──► render PNG + MP4 ──► rencana jadwal ──► draft TikTok (Inbox)
 ```
 
-Hasil otomatisasi berhenti di `publish/staging/` (video) dan `publish/captions/` (teks). Posting final tetap dijadwalkan manual di TikTok Studio / Instagram.
+Hasil otomatisasi berhenti di `publish/staging/` (video) dan `publish/captions/` (teks), plus autopilot yang mengirim **draft** ke Inbox TikTok tiap 4 jam. Posting final tetap manual dari aplikasi TikTok / Instagram.
 
 ## Kebutuhan
 
@@ -33,7 +33,8 @@ Copy-Item .env.example .env   # lalu isi TIKTOK_CLIENT_KEY dan TIKTOK_CLIENT_SEC
 | `npm run schedule:build` | Buat `publish/schedule_plan.json` dan `.txt` |
 | `npm run tiktok:auth` | Login OAuth TikTok, simpan token ke `config/tiktok-token.json` |
 | `npm run tiktok:refresh` | Perbarui access token secara manual |
-| `npm run tiktok:upload -- <file.mp4>` | Upload video sebagai draft ke Inbox TikTok |
+| `npm run tiktok:upload -- <file.mp4>` | Upload 1 video sebagai draft ke Inbox TikTok |
+| `npm run inbox:auto` | **Autopilot**: kirim 1 draft ke Inbox TikTok tiap 4 jam (lihat bawah) |
 
 Opsi tambahan diberikan setelah `--`, contoh: `npm run render:staging -- --id=fa-01 --format=mp4`.
 
@@ -58,7 +59,7 @@ Opsi tambahan diberikan setelah `--`, contoh: `npm run render:staging -- --id=fa
 | `--limit=<n>` | semua | Batasi jumlah slot |
 | `--start="YYYY-MM-DD HH:mm"` | sekarang (dibulatkan 5 menit) | Waktu slot pertama |
 
-Item dengan `status: "published"` tidak dijadwalkan ulang.
+Item dengan `status: "published"` atau `"sent_to_inbox"` tidak dijadwalkan ulang.
 
 ## Format `data/content_queue.json`
 
@@ -102,6 +103,33 @@ Access token berlaku sekitar 24 jam dan **diperbarui otomatis** saat upload mema
 
 > Catatan: upload memakai satu chunk, cukup untuk video pendek (batas TikTok 64 MB per chunk).
 
+## Autopilot: draft ke Inbox tiap 4 jam
+
+```powershell
+npm run render:staging   # pastikan MP4 sudah ada
+npm run inbox:auto       # biarkan jendela terminal terbuka
+```
+
+Cara kerja:
+1. Mengambil item pertama di `content_queue.json` yang berstatus `draft` dan sudah punya `publish/staging/<id>.mp4`.
+2. Mengirimnya ke Inbox TikTok, lalu mengubah status item menjadi `sent_to_inbox` dan mencatatnya di `publish/inbox_log.json`.
+3. Menunggu 4 jam, hanya di jam aktif 07:00-23:00, lalu mengulang. Kiriman yang jatuh di luar jam aktif digeser ke 07:00 esok hari, sehingga polanya menjadi 07, 11, 15, 19, 23 (maksimal 5 per hari).
+4. Posting final tetap manual dari aplikasi TikTok di HP.
+
+| Opsi | Default | Keterangan |
+|---|---|---|
+| `--interval-hours=<n>` | `4` | Jarak antar kiriman |
+| `--active-start=<jam>` / `--active-end=<jam>` | `7` / `23` | Jam aktif |
+| `--once` | - | Kirim 1 video jika sudah waktunya, lalu keluar (cocok untuk Windows Task Scheduler) |
+| `--force` | - | Abaikan jeda 4 jam dan jam aktif |
+| `--dry-run` | - | Simulasi tanpa upload dan tanpa mengubah file |
+
+- Jeda dihitung dari kiriman terakhir di `inbox_log.json`, jadi program aman dimatikan lalu dijalankan ulang (tidak mengirim dobel).
+- Jika gagal (misal internet putus), dicoba lagi 15 menit kemudian. Jika semua video sudah terkirim, program menunggu sampai ada MP4 baru.
+- Laptop harus menyala dan tidak sleep pada jam kirim.
+- Batas TikTok: maksimal **5 draft menunggu** di Inbox dalam 24 jam. Posting atau hapus draft di HP secara rutin.
+- Untuk mengirim ulang sebuah item, kembalikan `status`-nya ke `draft` dan hapus entrinya di `inbox_log.json`.
+
 ## Struktur folder
 
 ```
@@ -113,6 +141,8 @@ scripts/         build_captions, build_schedule, tiktok-auth, tiktok-refresh
 publish/
   captions/      caption siap tempel
   staging/       hasil render PNG/MP4 (diabaikan git)
+  inbox_log.json riwayat kiriman autopilot
+  inbox-auto.mjs autopilot draft tiap 4 jam
   tiktok-upload.mjs
 ```
 

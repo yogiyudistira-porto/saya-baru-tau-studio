@@ -4,6 +4,9 @@
 !.env.example
 config/tiktok-token.json
 
+# Lock file autopilot inbox
+publish/.inbox-auto.lock
+
 # Dependency
 node_modules/
 

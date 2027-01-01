@@ -8,7 +8,8 @@
     "schedule:build": "node scripts/build_schedule.mjs",
     "tiktok:auth": "node scripts/tiktok-auth.mjs",
     "tiktok:refresh": "node scripts/tiktok-refresh.mjs",
-    "tiktok:upload": "node publish/tiktok-upload.mjs"
+    "tiktok:upload": "node publish/tiktok-upload.mjs",
+    "inbox:auto": "node publish/inbox-auto.mjs"
   },
   "engines": {
     "node": ">=18"
