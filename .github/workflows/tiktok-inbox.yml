@@ -62,6 +62,12 @@ jobs:
           printf '%s\n' "$TIKTOK_TOKEN_JSON" > config/tiktok-token.json
           sha256sum config/tiktok-token.json | awk '{print $1}' > /tmp/token.sha256
 
+      - name: Generate konten baru jika antrean habis
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate_queue.mjs --min-draft=1
+
       - name: Render & kirim 1 draft ke Inbox TikTok
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}

@@ -29,6 +29,7 @@ Copy-Item .env.example .env   # lalu isi TIKTOK_CLIENT_KEY dan TIKTOK_CLIENT_SEC
 | Perintah | Fungsi |
 |---|---|
 | `npm run queue:build` | Validasi `content_queue.json` lalu tulis caption ke `publish/captions/` |
+| `npm run queue:generate` | Generate 6 konten baru (`-02`, `-03`, ...) otomatis via Gemini API |
 | `npm run render:staging` | Render PNG + MP4 + caption ke `publish/staging/` |
 | `npm run schedule:build` | Buat `publish/schedule_plan.json` dan `.txt` |
 | `npm run tiktok:auth` | Login OAuth TikTok, simpan token ke `config/tiktok-token.json` |
@@ -150,6 +151,7 @@ Workflow [`.github/workflows/tiktok-inbox.yml`](.github/workflows/tiktok-inbox.y
 | `TIKTOK_CLIENT_SECRET` | Nilai `TIKTOK_CLIENT_SECRET` dari `.env` |
 | `TIKTOK_TOKEN_JSON` | Seluruh isi file `config/tiktok-token.json` |
 | `GH_SECRETS_PAT` | *(Disarankan)* Fine-grained PAT dengan izin **Secrets: Read and write** di repo ini agar token baru hasil refresh otomatis tersimpan kembali |
+| `GEMINI_API_KEY` | *(Opsional)* API key gratis dari [aistudio.google.com/apikey](https://aistudio.google.com/apikey) agar sistem otomatis membuat 6 konten baru (`-02`, `-03`, ...) setiap kali antrean habis |
 
 Aktifkan juga **Settings → Actions → General → Workflow permissions → Read and write permissions** (jika belum aktif), lalu uji manual lewat tab **Actions → TikTok Inbox Autopilot → Run workflow** (centang `dry_run` dulu untuk simulasi).
 
