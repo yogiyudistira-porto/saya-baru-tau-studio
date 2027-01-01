@@ -56,7 +56,7 @@ function computeDurations(item) {
 
 function parseArgs(argv) {
   const options = {
-    format: "both", // png | mp4 | both
+    format: "mp4", // png | mp4 | both
     category: null,
     id: null,
     limit: null,

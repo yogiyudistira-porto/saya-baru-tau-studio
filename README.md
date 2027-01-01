@@ -44,7 +44,7 @@ Opsi tambahan diberikan setelah `--`, contoh: `npm run render:staging -- --id=fa
 
 | Opsi | Default | Keterangan |
 |---|---|---|
-| `--format=png\|mp4\|both` | `both` | `mp4` menghapus PNG perantara setelah encode |
+| `--format=png\|mp4\|both` | `mp4` | `mp4` menghapus PNG perantara setelah encode |
 | `--category=<kategori>` | semua | Filter per kategori |
 | `--id=<id>` | semua | Render satu item saja |
 | `--limit=<n>` | semua | Batasi jumlah item |
