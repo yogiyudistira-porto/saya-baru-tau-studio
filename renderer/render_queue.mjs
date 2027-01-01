@@ -14,6 +14,7 @@ const PATHS = {
   template: path.join(ROOT_DIR, "renderer", "template.html"),
   captionsDir: path.join(ROOT_DIR, "publish", "captions"),
   stagingDir: path.join(ROOT_DIR, "publish", "staging"),
+  audioDir: path.join(ROOT_DIR, "assets", "audio"),
 };
 
 const CANVAS = { width: 1080, height: 1920 };
@@ -110,21 +111,21 @@ function resolveFfmpeg() {
   return null;
 }
 
-function encodeMp4FromPng(ffmpegBin, pngPath, mp4Path, durationSec = 14) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-y",
-      "-loop", "1",
-      "-i", pngPath,
-      "-t", String(durationSec),
-      "-vf", "fps=30,format=yuv420p",
-      "-c:v", "libx264",
-      "-preset", "medium",
-      "-crf", "20",
-      "-movflags", "+faststart",
-      mp4Path,
-    ];
+function resolveAudioTrack(category) {
+  if (!fsSync.existsSync(PATHS.audioDir)) return null;
+  const exts = [".mp3", ".m4a", ".wav"];
+  const names = [category, "default"].filter(Boolean);
+  for (const name of names) {
+    for (const ext of exts) {
+      const candidate = path.join(PATHS.audioDir, `${name}${ext}`);
+      if (fsSync.existsSync(candidate)) return candidate;
+    }
+  }
+  return null;
+}
 
+function runFfmpeg(ffmpegBin, args, label) {
+  return new Promise((resolve, reject) => {
     const proc = spawn(ffmpegBin, args, { stdio: ["ignore", "ignore", "pipe"] });
     let stderr = "";
     proc.stderr.on("data", (chunk) => {
@@ -135,74 +136,70 @@ function encodeMp4FromPng(ffmpegBin, pngPath, mp4Path, durationSec = 14) {
       if (code === 0) {
         resolve();
       } else {
-        reject(new Error(`FFmpeg gagal (exit ${code}): ${stderr.slice(-400)}`));
+        reject(new Error(`${label} gagal (exit ${code}): ${stderr.slice(-400)}`));
       }
     });
   });
 }
 
-function encodeMp4WithCrossfade(ffmpegBin, slide1Path, slide2Path, mp4Path, d1, d2, fadeSec = CROSSFADE_SEC) {
+function buildAudioSpec(audioPath, totalSec) {
+  if (audioPath) {
+    const fadeStart = Math.max(0, totalSec - 1).toFixed(2);
+    return {
+      inputArgs: ["-stream_loop", "-1", "-i", audioPath],
+      filter: `;[2:a]atrim=0:${totalSec},asetpts=N/SR/TB,volume=0.18,afade=t=out:st=${fadeStart}:d=1[a]`,
+      outputArgs: ["-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2"],
+    };
+  }
+  // Track audio hening AAC agar editor TikTok/Reels memuat video lebih lancar
+  return {
+    inputArgs: ["-f", "lavfi", "-t", String(totalSec), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"],
+    filter: "",
+    outputArgs: ["-map", "2:a", "-c:a", "aac", "-b:a", "64k", "-shortest"],
+  };
+}
+
+function encodeMp4WithCrossfade(ffmpegBin, slide1Path, slide2Path, mp4Path, d1, d2, fadeSec = CROSSFADE_SEC, audioPath = null) {
   const offset = Math.max(0.1, d1 - fadeSec).toFixed(2);
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-y",
-      "-loop", "1", "-t", String(d1), "-i", slide1Path,
-      "-loop", "1", "-t", String(d2), "-i", slide2Path,
-      "-filter_complex",
-      `[0:v]fps=30,setsar=1,format=yuv420p[v0];[1:v]fps=30,setsar=1,format=yuv420p[v1];[v0][v1]xfade=transition=fade:duration=${fadeSec}:offset=${offset},format=yuv420p[v]`,
-      "-map", "[v]",
-      "-c:v", "libx264",
-      "-preset", "medium",
-      "-crf", "20",
-      "-movflags", "+faststart",
-      mp4Path,
-    ];
-
-    const proc = spawn(ffmpegBin, args, { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    proc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-    });
-    proc.on("error", reject);
-    proc.on("close", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`FFmpeg crossfade gagal (exit ${code}): ${stderr.slice(-400)}`));
-      }
-    });
-  });
+  const totalSec = Math.round((d1 + d2 - fadeSec) * 100) / 100;
+  const audio = buildAudioSpec(audioPath, totalSec);
+  const args = [
+    "-y",
+    "-loop", "1", "-t", String(d1), "-i", slide1Path,
+    "-loop", "1", "-t", String(d2), "-i", slide2Path,
+    ...audio.inputArgs,
+    "-filter_complex",
+    `[0:v]fps=30,setsar=1,format=yuv420p[v0];[1:v]fps=30,setsar=1,format=yuv420p[v1];[v0][v1]xfade=transition=fade:duration=${fadeSec}:offset=${offset},format=yuv420p[v]${audio.filter}`,
+    "-map", "[v]",
+    "-c:v", "libx264",
+    "-preset", "medium",
+    "-crf", "20",
+    ...audio.outputArgs,
+    "-movflags", "+faststart",
+    mp4Path,
+  ];
+  return runFfmpeg(ffmpegBin, args, "FFmpeg crossfade");
 }
 
-function encodeMp4FromTwoSlides(ffmpegBin, slide1Path, slide2Path, mp4Path, d1 = 2.5, d2 = 7.5) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-y",
-      "-loop", "1", "-t", String(d1), "-i", slide1Path,
-      "-loop", "1", "-t", String(d2), "-i", slide2Path,
-      "-filter_complex", "[0:v]fps=30,setsar=1[v0];[1:v]fps=30,setsar=1[v1];[v0][v1]concat=n=2:v=1:a=0,format=yuv420p[v]",
-      "-map", "[v]",
-      "-c:v", "libx264",
-      "-preset", "medium",
-      "-crf", "20",
-      "-movflags", "+faststart",
-      mp4Path,
-    ];
-
-    const proc = spawn(ffmpegBin, args, { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    proc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-    });
-    proc.on("error", reject);
-    proc.on("close", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`FFmpeg 2-slide gagal (exit ${code}): ${stderr.slice(-400)}`));
-      }
-    });
-  });
+function encodeMp4FromTwoSlides(ffmpegBin, slide1Path, slide2Path, mp4Path, d1 = 2.5, d2 = 7.5, audioPath = null) {
+  const totalSec = Math.round((d1 + d2) * 100) / 100;
+  const audio = buildAudioSpec(audioPath, totalSec);
+  const args = [
+    "-y",
+    "-loop", "1", "-t", String(d1), "-i", slide1Path,
+    "-loop", "1", "-t", String(d2), "-i", slide2Path,
+    ...audio.inputArgs,
+    "-filter_complex",
+    `[0:v]fps=30,setsar=1[v0];[1:v]fps=30,setsar=1[v1];[v0][v1]concat=n=2:v=1:a=0,format=yuv420p[v]${audio.filter}`,
+    "-map", "[v]",
+    "-c:v", "libx264",
+    "-preset", "medium",
+    "-crf", "20",
+    ...audio.outputArgs,
+    "-movflags", "+faststart",
+    mp4Path,
+  ];
+  return runFfmpeg(ffmpegBin, args, "FFmpeg 2-slide");
 }
 
 function formatCaptionFile(item, categoryMeta) {
@@ -347,6 +344,8 @@ async function main() {
       }, { item, palette, slide: item.category === "sastra" ? 1 : null });
 
       const durations = computeDurations(item);
+      const audioPath = resolveAudioTrack(item.category);
+      const audioLabel = audioPath ? `BGM: ${path.basename(audioPath)}` : "audio hening";
 
       if (item.category === "sastra") {
         const slide1Path = path.join(PATHS.stagingDir, `${item.id}-slide1.png`);
@@ -368,7 +367,8 @@ async function main() {
             slide2Path,
             mp4Path,
             durations.slide1,
-            durations.slide2
+            durations.slide2,
+            audioPath
           );
           renderedMp4 += 1;
 
@@ -377,7 +377,7 @@ async function main() {
             await fs.unlink(slide2Path);
           }
         }
-        console.log(`✓ ${item.id} (${item.category}, 2 slide: ${durations.slide1}d + ${durations.slide2}d = ${durations.total}d) → publish/staging/`);
+        console.log(`✓ ${item.id} (${item.category}, 2 slide: ${durations.slide1}d + ${durations.slide2}d = ${durations.total}d, ${audioLabel}) → publish/staging/`);
       } else {
         const introPath = path.join(PATHS.stagingDir, `${item.id}-intro.png`);
         const pngPath = path.join(PATHS.stagingDir, `${item.id}.png`);
@@ -403,7 +403,8 @@ async function main() {
             mp4Path,
             durations.intro,
             durations.content,
-            durations.fade
+            durations.fade,
+            audioPath
           );
           renderedMp4 += 1;
 
@@ -413,7 +414,7 @@ async function main() {
           }
         }
 
-        console.log(`✓ ${item.id} (${item.category}, intro ${durations.intro}d → fade → ${durations.content}d = ${durations.total}d) → publish/staging/`);
+        console.log(`✓ ${item.id} (${item.category}, intro ${durations.intro}d → fade → ${durations.content}d = ${durations.total}d, ${audioLabel}) → publish/staging/`);
       }
     }
   } finally {

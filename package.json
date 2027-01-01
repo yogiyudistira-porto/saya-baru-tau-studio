@@ -9,7 +9,8 @@
     "tiktok:auth": "node scripts/tiktok-auth.mjs",
     "tiktok:refresh": "node scripts/tiktok-refresh.mjs",
     "tiktok:upload": "node publish/tiktok-upload.mjs",
-    "inbox:auto": "node publish/inbox-auto.mjs"
+    "inbox:auto": "node publish/inbox-auto.mjs",
+    "sync": "node scripts/git-sync.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -35,6 +35,7 @@ Copy-Item .env.example .env   # lalu isi TIKTOK_CLIENT_KEY dan TIKTOK_CLIENT_SEC
 | `npm run tiktok:refresh` | Perbarui access token secara manual |
 | `npm run tiktok:upload -- <file.mp4>` | Upload 1 video sebagai draft ke Inbox TikTok |
 | `npm run inbox:auto` | **Autopilot**: kirim 1 draft ke Inbox TikTok tiap 4 jam (lihat bawah) |
+| `npm run sync` | Tarik update terbaru dari GitHub (`git pull --rebase --autostash`) |
 
 Opsi tambahan diberikan setelah `--`, contoh: `npm run render:staging -- --id=fa-01 --format=mp4`.
 
@@ -91,6 +92,12 @@ Berupa array item:
 | `sastra` | Slide 1: `hook` + `prefix` ("Versi Pujangga") → hard cut → Slide 2: 3 variasi bahasa pujangga | 3 dtk + 10-15 dtk |
 
 Aturan gaya konten lengkap ada di [`.antigravity/rules.md`](.antigravity/rules.md).
+
+### Audio otomatis
+
+Setiap MP4 selalu diberi track audio AAC agar lebih lancar dimuat di editor TikTok:
+- Taruh file musik latar bebas royalti di `assets/audio/default.mp3` (atau per kategori, misal `assets/audio/sastra.mp3`, mendukung `.mp3`/`.m4a`/`.wav`). FFmpeg otomatis memakainya dengan volume pelan dan *fade-out* 1 detik.
+- Jika `assets/audio/` masih kosong, FFmpeg otomatis mengisi *silent audio track* (hening), sehingga Anda tetap bebas memilih musik trending di aplikasi TikTok.
 
 ## Upload ke TikTok
 
