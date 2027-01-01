@@ -1,0 +1,38 @@
+{
+  "sejarah-budaya": {
+    "label": "Sejarah Budaya",
+    "bg": "#F3D5B5",
+    "accent": "#6F1D1B",
+    "text": "#220901"
+  },
+  "musik": {
+    "label": "Musik",
+    "bg": "#2A1F3D",
+    "accent": "#EAB308",
+    "text": "#F8FAFC"
+  },
+  "fashion": {
+    "label": "Fashion",
+    "bg": "#CFE8FF",
+    "accent": "#1D4ED8",
+    "text": "#0F172A"
+  },
+  "umum": {
+    "label": "Umum",
+    "bg": "#E2E8F0",
+    "accent": "#0F766E",
+    "text": "#0F172A"
+  },
+  "filsafat": {
+    "label": "Filsafat",
+    "bg": "#EDE4D3",
+    "accent": "#111111",
+    "text": "#111111"
+  },
+  "sastra": {
+    "label": "Sastra",
+    "bg": "#1F302B",
+    "accent": "#E8B4B8",
+    "text": "#F8F4EC"
+  }
+}

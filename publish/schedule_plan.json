@@ -1,0 +1,171 @@
+{
+  "generated_at_local": "2026-12-29 14:53",
+  "interval_hours": 4,
+  "active_hours": "07:00-23:00",
+  "scheduled_count": 6,
+  "note": "Rencana lokal siap dijadwalkan manual di TikTok Studio / Instagram. Belum diposting ke platform.",
+  "slots": [
+    {
+      "slot": 1,
+      "scheduled_at_local": "2026-12-29 14:55",
+      "scheduled_at_iso": "2026-12-29T07:55:00.000Z",
+      "id": "sb-01",
+      "category": "sejarah-budaya",
+      "category_label": "Sejarah Budaya",
+      "duration_sec": 17.8,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/sb-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/sb-01-intro.png",
+          "publish/staging/sb-01.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/sb-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya baru tau gelar kebangsawanan di arsip lokal Nusantara ternyata merekam peta politik dan relasi wilayah, bukan sekadar gengsi."
+    },
+    {
+      "slot": 2,
+      "scheduled_at_local": "2026-12-29 18:55",
+      "scheduled_at_iso": "2026-12-29T11:55:00.000Z",
+      "id": "mk-01",
+      "category": "musik",
+      "category_label": "Musik",
+      "duration_sec": 17.8,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/mk-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/mk-01-intro.png",
+          "publish/staging/mk-01.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/mk-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya baru tau penampilan band Queen di festival Live Aid 1985 hanya berdurasi sekitar 20 menit, tapi masih dikenang sebagai salah satu aksi panggung terbaik sepanjang masa."
+    },
+    {
+      "slot": 3,
+      "scheduled_at_local": "2026-12-29 22:55",
+      "scheduled_at_iso": "2026-12-29T15:55:00.000Z",
+      "id": "fa-01",
+      "category": "fashion",
+      "category_label": "Fashion",
+      "duration_sec": 17.8,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/fa-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/fa-01-intro.png",
+          "publish/staging/fa-01.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/fa-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya baru tau kantung kecil di dalam saku kanan celana jeans awalnya bukan dibuat untuk uang koin, melainkan tempat jam saku."
+    },
+    {
+      "slot": 4,
+      "scheduled_at_local": "2026-12-30 07:00",
+      "scheduled_at_iso": "2026-12-30T00:00:00.000Z",
+      "id": "um-01",
+      "category": "umum",
+      "category_label": "Umum",
+      "duration_sec": 17.8,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/um-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/um-01-intro.png",
+          "publish/staging/um-01.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/um-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya baru tau pada banyak lift gedung modern, menekan tombol tutup pintu berkali-kali sering tidak mempercepat pintu menutup."
+    },
+    {
+      "slot": 5,
+      "scheduled_at_local": "2026-12-30 11:00",
+      "scheduled_at_iso": "2026-12-30T04:00:00.000Z",
+      "id": "fi-01",
+      "category": "filsafat",
+      "category_label": "Filsafat",
+      "duration_sec": 17.8,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/fi-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/fi-01-intro.png",
+          "publish/staging/fi-01.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/fi-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya baru tau lewat paradoks Kapal Theseus, filsuf kuno mempertanyakan apakah sesuatu masih tetap sama jika seluruh bagiannya sudah diganti."
+    },
+    {
+      "slot": 6,
+      "scheduled_at_local": "2026-12-30 15:00",
+      "scheduled_at_iso": "2026-12-30T08:00:00.000Z",
+      "id": "sa-01",
+      "category": "sastra",
+      "category_label": "Sastra",
+      "duration_sec": 18,
+      "platforms": [
+        "tiktok",
+        "instagram_reels"
+      ],
+      "status": "draft",
+      "publish_mode": "manual_schedule_tiktok_studio",
+      "assets": {
+        "mp4": "publish/staging/sa-01.mp4",
+        "mp4_ready": true,
+        "png": [
+          "publish/staging/sa-01-slide1.png",
+          "publish/staging/sa-01-slide2.png"
+        ],
+        "png_ready": true,
+        "caption": "publish/captions/sa-01.txt",
+        "caption_ready": true
+      },
+      "preview_hook": "Saya mau makan. (Versi Pujangga)"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px;
+      height: 1920px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 136px 88px 340px 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .headline-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .prefix {
+      font-size: 40px;
+      font-weight: 600;
+      opacity: 0.78;
+      margin-top: 56px;
+    }
+    .hook {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-top: 18px;
+    }
+    body[data-category="sastra"] .headline-group {
+      flex-direction: column-reverse;
+    }
+    body[data-category="sastra"] .hook {
+      margin-top: 56px;
+      font-size: 68px;
+    }
+    body[data-category="sastra"] .prefix {
+      margin-top: 26px;
+      font-size: 38px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    body[data-category="sastra"] .points {
+      margin-top: 48px;
+    }
+    /* Slide 1 (Setup komedi sastra) */
+    body[data-category="sastra"][data-slide="1"] .headline-group {
+      flex: 1;
+      justify-content: center;
+      align-items: flex-start;
+      padding-bottom: 120px;
+    }
+    body[data-category="sastra"][data-slide="1"] .hook {
+      margin-top: 0;
+      font-size: 92px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    body[data-category="sastra"][data-slide="1"] .prefix {
+      margin-top: 38px;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 1;
+      letter-spacing: 0.04em;
+    }
+    body[data-category="sastra"][data-slide="1"] .points {
+      display: none;
+    }
+    /* Slide 2 (Punchline sastra) */
+    body[data-category="sastra"][data-slide="2"] .hook {
+      margin-top: 48px;
+      font-size: 56px;
+    }
+    body[data-category="sastra"][data-slide="2"] .prefix {
+      margin-top: 16px;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 1;
+      letter-spacing: 0.03em;
+    }
+    body[data-category="sastra"][data-slide="2"] .points {
+      margin-top: 56px;
+      gap: 42px;
+    }
+    /* Intro Slide ("Saya baru tau") untuk 5 kategori fakta */
+    body[data-slide="intro"] .headline-group {
+      flex: 1;
+      justify-content: center;
+      align-items: flex-start;
+      padding-bottom: 120px;
+    }
+    body[data-slide="intro"] .prefix {
+      margin-top: 0;
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      opacity: 1;
+      color: var(--text);
+    }
+    body[data-slide="intro"] .prefix::after {
+      content: "";
+      display: block;
+      width: 180px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      margin-top: 38px;
+    }
+    body[data-slide="intro"] .hook,
+    body[data-slide="intro"] .points {
+      display: none;
+    }
+    .points {
+      list-style: none;
+      display: grid;
+      gap: 38px;
+      margin-top: 72px;
+    }
+    .points li {
+      border-left: 10px solid var(--accent);
+      padding-left: 30px;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.42;
+    }
+  </style>
+</head>
+<body>
+  <div class="badge" id="category-label">Kategori</div>
+  <div class="headline-group">
+    <div class="prefix" id="prefix">Saya baru tau</div>
+    <h1 class="hook" id="hook"></h1>
+  </div>
+  <ul class="points" id="points"></ul>
+</body>
+</html>

@@ -1,0 +1,41 @@
+RENCANA JADWAL POSTING LOKAL - SAYA BARU TAU STUDIO
+Interval  : setiap 4 jam | Jam aktif: 07:00-23:00
+Status    : Belum terkirim ke TikTok/Instagram (jadwalkan di TikTok Studio)
+====================================================================
+
+[Slot 1] 2026-12-29 14:55
+  ID      : sb-01 (Sejarah Budaya)
+  Hook    : Saya baru tau gelar kebangsawanan di arsip lokal Nusantara ternyata merekam peta politik dan relasi wilayah, bukan sekadar gengsi.
+  Media   : MP4 siap (publish/staging/sb-01.mp4, 17.8 detik)
+  Caption : publish/captions/sb-01.txt (siap)
+
+[Slot 2] 2026-12-29 18:55
+  ID      : mk-01 (Musik)
+  Hook    : Saya baru tau penampilan band Queen di festival Live Aid 1985 hanya berdurasi sekitar 20 menit, tapi masih dikenang sebagai salah satu aksi panggung terbaik sepanjang masa.
+  Media   : MP4 siap (publish/staging/mk-01.mp4, 17.8 detik)
+  Caption : publish/captions/mk-01.txt (siap)
+
+[Slot 3] 2026-12-29 22:55
+  ID      : fa-01 (Fashion)
+  Hook    : Saya baru tau kantung kecil di dalam saku kanan celana jeans awalnya bukan dibuat untuk uang koin, melainkan tempat jam saku.
+  Media   : MP4 siap (publish/staging/fa-01.mp4, 17.8 detik)
+  Caption : publish/captions/fa-01.txt (siap)
+
+[Slot 4] 2026-12-30 07:00
+  ID      : um-01 (Umum)
+  Hook    : Saya baru tau pada banyak lift gedung modern, menekan tombol tutup pintu berkali-kali sering tidak mempercepat pintu menutup.
+  Media   : MP4 siap (publish/staging/um-01.mp4, 17.8 detik)
+  Caption : publish/captions/um-01.txt (siap)
+
+[Slot 5] 2026-12-30 11:00
+  ID      : fi-01 (Filsafat)
+  Hook    : Saya baru tau lewat paradoks Kapal Theseus, filsuf kuno mempertanyakan apakah sesuatu masih tetap sama jika seluruh bagiannya sudah diganti.
+  Media   : MP4 siap (publish/staging/fi-01.mp4, 17.8 detik)
+  Caption : publish/captions/fi-01.txt (siap)
+
+[Slot 6] 2026-12-30 15:00
+  ID      : sa-01 (Sastra)
+  Hook    : Saya mau makan. (Versi Pujangga)
+  Media   : MP4 siap (publish/staging/sa-01.mp4, 18 detik)
+  Caption : publish/captions/sa-01.txt (siap)
+
