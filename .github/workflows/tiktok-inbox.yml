@@ -1,9 +1,10 @@
 name: TikTok Inbox Autopilot
 
 on:
-  # Mode tes: tiap 1 jam (24 jam). Untuk kembali ke 4 jam WIB: '0 0,4,8,12,16 * * *'
+  # Mode tes: tiap 15 menit di menit ganjil (24 jam).
+  # Untuk kembali ke 4 jam WIB menit ganjil: '17 0,4,8,12,16 * * *'
   schedule:
-    - cron: '0 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -66,9 +67,9 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
         run: |
-          # Mode tes: interval 0.75 jam (toleransi delay cron 1 jam) + --allow-night.
+          # Mode tes: interval 0.2 jam (12 mnt, toleransi cron 15 mnt) + --allow-night.
           # Untuk kembali ke 4 jam: --once --render-if-missing --interval-hours=3
-          ARGS="--once --render-if-missing --interval-hours=0.75 --allow-night"
+          ARGS="--once --render-if-missing --interval-hours=0.2 --allow-night"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
