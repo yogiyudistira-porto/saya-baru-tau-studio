@@ -120,7 +120,8 @@ Cara kerja:
 |---|---|---|
 | `--interval-hours=<n>` | `4` | Jarak antar kiriman |
 | `--active-start=<jam>` / `--active-end=<jam>` | `7` / `23` | Jam aktif |
-| `--once` | - | Kirim 1 video jika sudah waktunya, lalu keluar (cocok untuk Windows Task Scheduler) |
+| `--once` | - | Kirim 1 video jika sudah waktunya, lalu keluar (dipakai GitHub Actions / Task Scheduler) |
+| `--render-if-missing` | - | Render MP4 otomatis jika belum ada di `publish/staging/` |
 | `--force` | - | Abaikan jeda 4 jam dan jam aktif |
 | `--dry-run` | - | Simulasi tanpa upload dan tanpa mengubah file |
 
@@ -129,6 +130,21 @@ Cara kerja:
 - Laptop harus menyala dan tidak sleep pada jam kirim.
 - Batas TikTok: maksimal **5 draft menunggu** di Inbox dalam 24 jam. Posting atau hapus draft di HP secara rutin.
 - Untuk mengirim ulang sebuah item, kembalikan `status`-nya ke `draft` dan hapus entrinya di `inbox_log.json`.
+
+### Jalan otomatis di GitHub Actions (tanpa laptop menyala)
+
+Workflow [`.github/workflows/tiktok-inbox.yml`](.github/workflows/tiktok-inbox.yml) berjalan otomatis setiap 4 jam di jam aktif WIB (`07:00, 11:00, 15:00, 19:00, 23:00`), me-render 1 video berikutnya di server GitHub, mengirimnya sebagai draft ke Inbox TikTok, lalu meng-commit status terbaru ke repo.
+
+**Setup sekali saja di GitHub (`Settings → Secrets and variables → Actions → New repository secret`):**
+
+| Secret | Isi |
+|---|---|
+| `TIKTOK_CLIENT_KEY` | Nilai `TIKTOK_CLIENT_KEY` dari `.env` |
+| `TIKTOK_CLIENT_SECRET` | Nilai `TIKTOK_CLIENT_SECRET` dari `.env` |
+| `TIKTOK_TOKEN_JSON` | Seluruh isi file `config/tiktok-token.json` |
+| `GH_SECRETS_PAT` | *(Disarankan)* Fine-grained PAT dengan izin **Secrets: Read and write** di repo ini agar token baru hasil refresh otomatis tersimpan kembali |
+
+Aktifkan juga **Settings → Actions → General → Workflow permissions → Read and write permissions** (jika belum aktif), lalu uji manual lewat tab **Actions → TikTok Inbox Autopilot → Run workflow** (centang `dry_run` dulu untuk simulasi).
 
 ## Struktur folder
 

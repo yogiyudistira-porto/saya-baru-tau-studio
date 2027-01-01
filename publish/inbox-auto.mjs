@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { ROOT_DIR, uploadVideoToInbox } from "../lib/tiktok.mjs";
 
 /**
@@ -30,6 +31,7 @@ function parseArgs(argv) {
     once: false,
     dryRun: false,
     force: false,
+    renderIfMissing: false,
   };
   for (const arg of argv) {
     const [key, raw] = arg.split("=");
@@ -48,6 +50,8 @@ function parseArgs(argv) {
       options.dryRun = true;
     } else if (key === "--force") {
       options.force = true;
+    } else if (key === "--render-if-missing") {
+      options.renderIfMissing = true;
     }
   }
   return options;
@@ -109,9 +113,20 @@ function pickNextItem() {
   const pending = queue.filter((item) => (item.status ?? "draft") === "draft" && !sentIds.has(item.id));
   for (const item of pending) {
     const mp4 = path.join(PATHS.stagingDir, `${item.id}.mp4`);
-    if (fs.existsSync(mp4)) return { item, mp4, remaining: pending.length };
+    if (fs.existsSync(mp4)) return { item, mp4, needsRender: false, remaining: pending.length };
+    if (options.renderIfMissing) return { item, mp4, needsRender: true, remaining: pending.length };
   }
-  return { item: null, remaining: pending.length };
+  return { item: null, needsRender: false, remaining: pending.length };
+}
+
+function renderSingleItem(id) {
+  log(`🎬 MP4 untuk ${id} belum ada, me-render dulu...`);
+  const script = path.join(ROOT_DIR, "renderer", "render_queue.mjs");
+  const res = spawnSync(process.execPath, [script, `--id=${id}`, "--format=mp4"], {
+    cwd: ROOT_DIR,
+    stdio: "inherit",
+  });
+  return res.status === 0;
 }
 
 /** Ubah hanya nilai `status` milik item tertentu, tanpa mengubah format file lainnya. */
@@ -132,7 +147,7 @@ function markQueueStatus(id, newStatus) {
 
 /** @returns {Promise<number>} waktu (ms) percobaan berikutnya */
 async function sendNext() {
-  const { item, mp4, remaining } = pickNextItem();
+  const { item, mp4, needsRender, remaining } = pickNextItem();
   if (!item) {
     log(remaining > 0
       ? `⏸ ${remaining} item draft belum punya MP4. Jalankan: npm run render:staging`
@@ -142,8 +157,18 @@ async function sendNext() {
 
   const rel = path.relative(ROOT_DIR, mp4).replaceAll("\\", "/");
   if (options.dryRun) {
-    log(`🧪 [dry-run] Akan mengirim ${item.id} (${rel}). Tidak ada upload / perubahan file.`);
+    const action = needsRender ? "render lalu kirim" : "kirim";
+    log(`🧪 [dry-run] Akan ${action} ${item.id} (${rel}). Tidak ada upload / perubahan file.`);
     return computeNextRun(Date.now() + intervalMs);
+  }
+
+  if (needsRender) {
+    const ok = renderSingleItem(item.id);
+    if (!ok || !fs.existsSync(mp4)) {
+      log(`❌ Gagal me-render ${item.id}.`);
+      if (options.once) process.exitCode = 1;
+      return Date.now() + RETRY_MS;
+    }
   }
 
   log(`📤 Mengirim ${item.id} (${rel}) ke Inbox TikTok...`);
@@ -166,6 +191,7 @@ async function sendNext() {
       process.exitCode = 1;
       return null;
     }
+    if (options.once) process.exitCode = 1;
     return Date.now() + RETRY_MS;
   }
 }

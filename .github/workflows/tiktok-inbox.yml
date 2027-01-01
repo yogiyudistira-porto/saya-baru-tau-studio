@@ -1,0 +1,114 @@
+name: TikTok Inbox Autopilot
+
+on:
+  # Tiap 4 jam di jam aktif WIB (07, 11, 15, 19, 23 WIB = 00, 04, 08, 12, 16 UTC)
+  schedule:
+    - cron: '0 0,4,8,12,16 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simulasi saja (tanpa upload dan tanpa mengubah file)'
+        type: boolean
+        default: false
+      force:
+        description: 'Abaikan jeda waktu dan jam aktif'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tiktok-inbox-autopilot
+  cancel-in-progress: false
+
+jobs:
+  send-draft:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Jakarta
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pastikan FFmpeg tersedia
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Siapkan token TikTok dari GitHub Secrets
+        if: ${{ inputs.dry_run != true }}
+        env:
+          TIKTOK_TOKEN_JSON: ${{ secrets.TIKTOK_TOKEN_JSON }}
+        run: |
+          if [ -z "$TIKTOK_TOKEN_JSON" ]; then
+            echo "::error::Secret TIKTOK_TOKEN_JSON belum diisi di Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          mkdir -p config
+          printf '%s\n' "$TIKTOK_TOKEN_JSON" > config/tiktok-token.json
+          sha256sum config/tiktok-token.json | awk '{print $1}' > /tmp/token.sha256
+
+      - name: Render & kirim 1 draft ke Inbox TikTok
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+        run: |
+          # Interval 3 jam memberi toleransi keterlambatan cron GitHub Actions (5-30 menit)
+          ARGS="--once --render-if-missing --interval-hours=3"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          node publish/inbox-auto.mjs $ARGS
+
+      - name: Simpan balik token TikTok jika diperbarui
+        if: ${{ always() && inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          if [ ! -f config/tiktok-token.json ] || [ ! -f /tmp/token.sha256 ]; then
+            exit 0
+          fi
+          OLD_HASH=$(cat /tmp/token.sha256)
+          NEW_HASH=$(sha256sum config/tiktok-token.json | awk '{print $1}')
+          if [ "$OLD_HASH" = "$NEW_HASH" ]; then
+            echo "Token belum berubah."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Token TikTok diperbarui, tapi secret GH_SECRETS_PAT belum diisi sehingga token baru tidak tersimpan kembali."
+            exit 0
+          fi
+          gh secret set TIKTOK_TOKEN_JSON --repo "${{ github.repository }}" < config/tiktok-token.json
+          echo "Secret TIKTOK_TOKEN_JSON berhasil diperbarui."
+
+      - name: Commit status antrean dan log
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/content_queue.json publish/captions/
+          if [ -f publish/inbox_log.json ]; then
+            git add publish/inbox_log.json
+          fi
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan status untuk di-commit."
+            exit 0
+          fi
+          git commit -m "chore(inbox): update status kiriman draft [skip ci]"
+          git push
