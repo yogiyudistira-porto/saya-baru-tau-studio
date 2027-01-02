@@ -30,5 +30,13 @@
     "status": "SEND_TO_USER_INBOX",
     "ok": true,
     "sent_at": "2027-01-02T01:18:30.744Z"
+  },
+  {
+    "id": "fi-01",
+    "file": "publish/staging/fi-01.mp4",
+    "publish_id": "v_inbox_file~v2.7726070655325767687",
+    "status": "SEND_TO_USER_INBOX",
+    "ok": true,
+    "sent_at": "2027-01-02T05:00:25.216Z"
   }
 ]
